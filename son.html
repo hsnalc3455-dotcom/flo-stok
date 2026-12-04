@@ -285,7 +285,7 @@ body.home-aktif{background:radial-gradient(90% 40% at 100% 0,rgba(255,96,0,.16),
     <div class="header-right" style="display:flex;align-items:center;gap:10px">
       <button onclick="sesAyarAc()" id="mik-btn" style="background:rgba(255,255,255,.2);border:none;border-radius:50px;color:#fff;font-size:18px;width:36px;height:36px;cursor:pointer;margin-right:6px">🎙</button><button onclick="sesliDegistir()" id="ses-btn" style="background:rgba(255,255,255,.2);border:none;border-radius:50px;color:#fff;font-size:18px;width:36px;height:36px;cursor:pointer;margin-right:6px">🔊</button><button onclick="modDegistir()" id="mod-btn" style="background:rgba(255,255,255,.2);border:none;border-radius:50px;color:#fff;font-size:18px;width:36px;height:36px;cursor:pointer">🌙</button>
       <div>
-        <div class="header-sub">PELIKAN v19.0</div>
+        <div class="header-sub">PELIKAN v19.2</div>
         <div class="kirik-badge" id="kirik-badge">🔴 FIRSAT VAR</div>
       </div>
     </div>
@@ -553,8 +553,8 @@ body.home-aktif{background:radial-gradient(90% 40% at 100% 0,rgba(255,96,0,.16),
     <div style="font-weight:800;font-size:15px;margin-bottom:4px">🚚 Transfer Listesi</div>
     <div style="font-size:12px;opacity:.7;margin-bottom:10px">Transfer limiti açılan ürünlerin generic kodlarını yükle. Depoda bu ürünlerden biri okutulunca uyarı verir.</div>
     <input type="file" id="tr-dosya" accept=".xlsx,.xls,.csv" style="display:none" onchange="trExcelYukle(this)">
-    <button class="kamera-btn" style="background:linear-gradient(135deg,#a78bfa,#7c3aed)" onclick="document.getElementById('tr-dosya').click()">📥 EXCEL İLE GENERIC LİSTESİ YÜKLE</button>
-    <textarea id="tr-yapistir" rows="2" placeholder="veya generic kodlarını buraya yapıştır (boşluk / virgül / satır ile ayır)" style="width:100%;box-sizing:border-box;margin:8px 0 6px;padding:8px;border-radius:10px;border:1px solid var(--border);background:var(--surface);color:inherit;font-size:13px"></textarea>
+    <button class="kamera-btn" style="background:linear-gradient(135deg,#a78bfa,#7c3aed)" onclick="document.getElementById('tr-dosya').click()">📥 EXCEL İLE LİSTE YÜKLE (generic veya EAN)</button>
+    <textarea id="tr-yapistir" rows="2" placeholder="veya generic veya EAN kodlarını buraya yapıştır (boşluk / virgül / satır ile ayır)" style="width:100%;box-sizing:border-box;margin:8px 0 6px;padding:8px;border-radius:10px;border:1px solid var(--border);background:var(--surface);color:inherit;font-size:13px"></textarea>
     <button class="eb" style="width:100%;margin-bottom:10px" onclick="trYapistirEkle()">➕ LİSTEYE EKLE</button>
     <div class="ir" style="margin-bottom:10px"><input type="text" class="bi" id="tr-bi" placeholder="Barkod okut veya yaz..." inputmode="numeric" autocomplete="off"><button class="eb" onclick="trOkut()">OKUT</button></div>
     <button class="kamera-btn" onclick="trKameraAc()">📷 KAMERA ILE OKUT</button>
@@ -574,6 +574,16 @@ body.home-aktif{background:radial-gradient(90% 40% at 100% 0,rgba(255,96,0,.16),
       <button class="eb" style="flex:1" onclick="trExcel()">📥 EXCEL</button>
       <button class="eb" style="flex:1" onclick="trGeri()">↩ SON OKUTMAYI GERİ AL</button>
     </div>
+    <div id="tr-xlpanel" style="display:none;background:var(--surface);border:1px solid #7c3aed;border-radius:12px;padding:10px;margin-bottom:10px">
+      <div style="font-weight:800;font-size:13px;margin-bottom:6px">Excel sütunlarını seç</div>
+      <div style="font-size:12px;margin-bottom:3px">Kod (generic veya EAN)</div><select id="tr-xs-kod" style="width:100%;margin-bottom:6px;padding:6px"></select>
+      <div style="font-size:12px;margin-bottom:3px">Mağaza</div><select id="tr-xs-mag" style="width:100%;margin-bottom:6px;padding:6px"></select>
+      <div style="font-size:12px;margin-bottom:3px">Sipariş no</div><select id="tr-xs-sip" style="width:100%;margin-bottom:6px;padding:6px"></select>
+      <div style="font-size:12px;margin-bottom:3px">Adet</div><select id="tr-xs-adet" style="width:100%;margin-bottom:8px;padding:6px"></select>
+      <div id="tr-xl-ozet" style="font-size:11px;opacity:.7;margin-bottom:6px"></div>
+      <button class="eb" style="width:100%" onclick="trXlUygula()">✅ LİSTEYİ YÜKLE</button>
+    </div>
+    <div id="tr-mag" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px"></div>
     <div id="tr-durum" style="font-size:11px;opacity:.7;margin-bottom:8px"></div>
     <div id="tr-liste"></div>
     <button class="eb" style="width:100%;margin-top:14px;background:#b91c1c" onclick="trTemizle()">🗑 LİSTEYİ TEMİZLE (sıfırdan yükle)</button>
@@ -2297,7 +2307,7 @@ function hzOkut(kod){
         try{ sesCal('ok'); }catch(e){}
       }
     }
-    try{ if(trVar(v)){ trKayit(v); msg2 = '🚚 TRANSFER ÜRÜNÜ! '+msg2; tip = 'er'; soz = 'Transfer.'; sozK = 'transfer'; try{ sesCal('eksik'); if(navigator.vibrate) navigator.vibrate([500,150,500,150,500]); }catch(e){} } }catch(e){}
+    try{ if(trVar(v)){ trKayit(v); msg2 = '🚚 TRANSFER ÜRÜNÜ! '+trMagMetin(trAnahtar(v)).replace(' | 🏬','🏬')+' '+msg2; tip = 'er'; soz = 'Transfer.'+trMagSoz(trAnahtar(v)); sozK = trMagSoz(trAnahtar(v)) ? '' : 'transfer'; try{ sesCal('eksik'); if(navigator.vibrate) navigator.vibrate([500,150,500,150,500]); }catch(e){} } }catch(e){}
     HZ_SONMSG = {m:msg2, t:tip};
     toast(msg2, tip); setTxt('kson', msg2);
     konus(soz, 500, sozK);
@@ -2667,15 +2677,20 @@ var TR_OKU = {};        // key -> {e,g,t,c}
 var TR_FILTRE = 'k';
 var TR_BEKLE = 0;
 var TR_VER = 0;
+var TRS = {};           // key -> {g,m,s,a}  (siparis satirlari: magaza / siparis no / adet)
+var TR_MAG = '';
+var TR_XL = null;
+try{ var trsc = localStorage.getItem('TRS_CACHE'); if(trsc) TRS = JSON.parse(trsc); }catch(e){ TRS = {}; }
 var TR_SON = '';
 try{ var trc = localStorage.getItem('TR_CACHE'); if(trc) TR = JSON.parse(trc); }catch(e){ TR = {}; }
 try{ var tro = localStorage.getItem('TR_OKU_CACHE'); if(tro) TR_OKU = JSON.parse(tro); }catch(e){ TR_OKU = {}; }
-function trKaydet(){ TR_VER++; try{ localStorage.setItem('TR_CACHE', JSON.stringify(TR)); localStorage.setItem('TR_OKU_CACHE', JSON.stringify(TR_OKU)); }catch(e){} }
+function trKaydet(){ TR_VER++; try{ localStorage.setItem('TR_CACHE', JSON.stringify(TR)); localStorage.setItem('TR_OKU_CACHE', JSON.stringify(TR_OKU)); localStorage.setItem('TRS_CACHE', JSON.stringify(TRS)); }catch(e){} }
 function trSay(o){ var n=0; for(var k in o){ if(o.hasOwnProperty(k)) n++; } return n; }
 function trGenOku(){ var m = {}; for(var k in TR_OKU){ if(TR_OKU.hasOwnProperty(k)){ var g = TR_OKU[k].g; m[g] = (m[g]||0)+1; } } return m; }
-function trVar(ean){ var g = D[ean]; return !!(g && TR[g]); }
+function trAnahtar(ean){ if(TR[ean]) return ean; var g = D[ean]; return (g && TR[g]) ? g : ''; }
+function trVar(ean){ return !!trAnahtar(ean); }
 function trKayit(ean){
-  var g = D[ean]; if(!g || !TR[g]) return;
+  var g = trAnahtar(ean); if(!g) return;
   var now = new Date().getTime();
   var key = 'k'+now+Math.floor(Math.random()*1000);
   var o = {e:ean, g:g, t:now, c:CIHAZ};
@@ -2684,14 +2699,29 @@ function trKayit(ean){
   fbPut('transferOkutPelikan/'+key, o, function(st){ TR_BEKLE--; if(st<200 || st>=300) setTxt('tr-durum','🔴 '+hataMetni(st)); });
   try{ trBadge(); }catch(e){}
 }
+function trSatirlar(g){
+  var out = [];
+  for(var k in TRS){ if(TRS.hasOwnProperty(k) && TRS[k].g===g && (TRS[k].m || TRS[k].s)) out.push(TRS[k]); }
+  return out;
+}
+function trMagMetin(g){
+  var l = trSatirlar(g), t = [];
+  l.forEach(function(e){ t.push((e.m||'-')+(e.s ? ' · SİPARİŞ '+e.s : '')+' ('+(e.a||1)+' adet)'); });
+  return t.length ? ' | 🏬 '+t.join(' ; ') : '';
+}
+function trMagSoz(g){
+  var l = trSatirlar(g), t = [];
+  for(var i=0;i<l.length && i<3;i++){ var e = l[i]; t.push((e.m||'')+(e.s ? ' sipariş '+String(e.s).split('').join(' ') : '')); }
+  return t.length ? ' '+t.join(', ') : '';
+}
 function trUyar(v){
   if(!trVar(v)) return false;
   var b = hzBilgi(v);
   trKayit(v);
-  var msg = '🚚 TRANSFER! '+b.marka+' '+b.ad+' ('+b.beden+')';
+  var msg = '🚚 TRANSFER! '+b.marka+' '+b.ad+' ('+b.beden+')'+trMagMetin(trAnahtar(v));
   setTimeout(function(){ toast(msg,'er'); setTxt('kson', msg); }, 80);
   try{ sesCal('eksik'); if(navigator.vibrate) navigator.vibrate([300,100,300,100,300]); }catch(e){}
-  konus('Transfer.', 500, 'transfer');
+  konus('Transfer.'+trMagSoz(trAnahtar(v)), 500, trMagSoz(trAnahtar(v)) ? '' : 'transfer');
   return true;
 }
 function trOkut(kod){
@@ -2702,7 +2732,7 @@ function trOkut(kod){
   if(trVar(v)){
     var b = hzBilgi(v);
     trUyar(v);
-    msg = '🚚 TRANSFER! '+b.marka+' '+b.ad+' ('+b.beden+')'+(typeof adrEk==='function' && b.g ? adrEk(b.g) : ''); tip = 'er';
+    msg = '🚚 TRANSFER! '+b.marka+' '+b.ad+' ('+b.beden+')'+trMagMetin(trAnahtar(v))+(typeof adrEk==='function' && b.g ? adrEk(b.g) : ''); tip = 'er';
   } else if(TR[v]){
     var gi = G[v];
     var o = {e:'', g:v, t:new Date().getTime(), c:CIHAZ}; var key = 'k'+o.t+Math.floor(Math.random()*1000);
@@ -2710,7 +2740,7 @@ function trOkut(kod){
     fbPut('transferOkutPelikan/'+key, o, function(st){ TR_BEKLE--; });
     msg = '🚚 TRANSFER! Generic '+v+(gi ? ' | '+gi.marka+' '+gi.ad : ''); tip = 'er';
     try{ sesCal('eksik'); if(navigator.vibrate) navigator.vibrate([300,100,300,100,300]); }catch(e){}
-    konus('Transfer.', 500, 'transfer');
+    konus('Transfer.'+trMagSoz(v), 500, trMagSoz(v) ? '' : 'transfer');
     toast(msg,'er');
   } else {
     var b2 = hzBilgi(v);
@@ -2741,22 +2771,30 @@ function trFiltre(f){
 function trAyikla(metin){
   var out = [], gor = {};
   var t = String(metin||'').split(/[^0-9]+/);
-  for(var i=0;i<t.length;i++){ var x=t[i]; if(x.length>=7 && x.length<=12 && !gor[x]){ gor[x]=true; out.push(x); } }
+  for(var i=0;i<t.length;i++){ var x=t[i]; if(x.length>=7 && x.length<=14 && !gor[x]){ gor[x]=true; out.push(x); } }
   return out;
 }
-function trEkleListe(liste){
-  if(!liste.length){ toast('⚠️ Geçerli generic kodu bulunamadı (7-12 haneli)','wn'); return; }
+function trEkleListe(liste, satirlar){
+  if(!liste.length){ toast('⚠️ Geçerli generic kodu bulunamadı (7-14 haneli)','wn'); return; }
   var now = new Date().getTime(), yeni = 0, o = {};
+  liste = liste.map(function(x){ return D[x] ? D[x] : x; });
   liste.forEach(function(g){ if(!TR[g]){ TR[g] = {t:now}; yeni++; } o[g] = TR[g]; });
+  var so = null;
+  if(satirlar && satirlar.length){ so = {}; satirlar.forEach(function(r){ var key = String(r.g+'_'+(r.m||'')+'_'+(r.s||'')).replace(/[^A-Za-z0-9_\-]/g,'_'); TRS[key] = r; so[key] = r; }); }
   trKaydet();
   TR_BEKLE++;
   fbIstek('PATCH','transferPelikan',o,function(st){ TR_BEKLE--; setTxt('tr-durum', (st>=200 && st<300) ? '🟢 Kaydedildi' : '🔴 '+hataMetni(st)); });
+  if(so){ TR_BEKLE++; fbIstek('PATCH','transferSiparisPelikan',so,function(st){ TR_BEKLE--; if(st<200 || st>=300) setTxt('tr-durum','🔴 '+hataMetni(st)); }); }
   toast('🚚 '+liste.length+' generic okundu, '+yeni+' yeni eklendi','ok');
   trRender(); try{ trBadge(); }catch(e){}
 }
 function trYapistirEkle(){
   var ta = document.getElementById('tr-yapistir');
   trEkleListe(trAyikla(ta.value)); ta.value = '';
+}
+function trHucre(h){
+  if(h===''||h===null||h===undefined) return '';
+  return (typeof h==='number') ? String(Math.round(h)) : String(h).replace(/\.0+$/,'').replace(/\s/g,'');
 }
 function trExcelYukle(inp){
   var f = inp.files && inp.files[0]; if(!f) return;
@@ -2766,31 +2804,65 @@ function trExcelYukle(inp){
       var wb = XLSX.read(new Uint8Array(e.target.result), {type:'array'});
       var ws = wb.Sheets[wb.SheetNames[0]];
       var rows = XLSX.utils.sheet_to_json(ws, {header:1, defval:'', raw:true});
-      var kol = -1, bas = 0;
-      for(var r=0;r<Math.min(rows.length,10) && kol<0;r++){
-        for(var c=0;c<rows[r].length;c++){ if(String(rows[r][c]).toLowerCase().indexOf('generic')>-1){ kol=c; bas=r+1; break; } }
+      var hr = -1;
+      for(var r=0;r<Math.min(rows.length,10) && hr<0;r++){
+        for(var c=0;c<rows[r].length;c++){ if(/generic|ean|ma[gğ]aza|sipari[sş]|store|order/i.test(String(rows[r][c]))){ hr=r; break; } }
       }
-      var parts = [];
-      for(var i=bas;i<rows.length;i++){
-        var hucre = kol>=0 ? [rows[i][kol]] : rows[i];
-        for(var j=0;j<hucre.length;j++){
-          var h = hucre[j]; if(h===''||h===null||h===undefined) continue;
-          var sv = (typeof h==='number') ? String(Math.round(h)) : String(h).replace(/\.0+$/,'').replace(/\s/g,'');
-          if(/^[0-9]{7,12}$/.test(sv)) parts.push(sv);
+      if(hr<0){
+        var parts = [];
+        for(var i=0;i<rows.length;i++){ for(var j=0;j<rows[i].length;j++){ var sv = trHucre(rows[i][j]); if(/^[0-9]{7,14}$/.test(sv)) parts.push(sv); } }
+        trEkleListe(trAyikla(parts.join(' ')));
+      } else {
+        TR_XL = {rows:rows, hr:hr};
+        var hd = rows[hr], kod=-1, mag=-1, sip=-1, adt=-1;
+        for(var k=0;k<hd.length;k++){
+          var h = String(hd[k]);
+          if(kod<0 && /generic/i.test(h)) kod=k;
+          else if(mag<0 && /ma[gğ]aza|store|[sş]ube|hedef|al[ıi]c[ıi]|yer/i.test(h)) mag=k;
+          else if(sip<0 && /sipari[sş]|order|belge/i.test(h)) sip=k;
+          else if(adt<0 && /adet|miktar|qty/i.test(h)) adt=k;
         }
+        if(kod<0){ for(var k2=0;k2<hd.length;k2++){ if(/ean|barkod/i.test(String(hd[k2]))){ kod=k2; break; } } }
+        var ids = {kod:['tr-xs-kod',kod], mag:['tr-xs-mag',mag], sip:['tr-xs-sip',sip], adet:['tr-xs-adt',adt]};
+        var sel = [['tr-xs-kod',kod,false],['tr-xs-mag',mag,true],['tr-xs-sip',sip,true],['tr-xs-adet',adt,true]];
+        sel.forEach(function(x){
+          var el = document.getElementById(x[0]), h2 = x[2] ? '<option value="-1">(yok)</option>' : '';
+          for(var q=0;q<hd.length;q++){ h2 += '<option value="'+q+'"'+(q===x[1]?' selected':'')+'>'+sayEsc(String(hd[q]||('Sütun '+(q+1))))+'</option>'; }
+          el.innerHTML = h2;
+        });
+        setTxt('tr-xl-ozet', (rows.length-hr-1)+' satır bulundu. Sütunları kontrol edip yükle.');
+        document.getElementById('tr-xlpanel').style.display = 'block';
       }
-      trEkleListe(trAyikla(parts.join(' ')));
     }catch(err){ toast('❌ Excel okunamadı: '+err.message,'wn'); }
     inp.value = '';
   };
   rd.readAsArrayBuffer(f);
 }
+function trXlUygula(){
+  if(!TR_XL) return;
+  var v = function(id){ return parseInt(document.getElementById(id).value,10); };
+  var kod = v('tr-xs-kod'), mag = v('tr-xs-mag'), sip = v('tr-xs-sip'), adt = v('tr-xs-adet');
+  var rows = TR_XL.rows, liste = [], sat = [];
+  for(var i=TR_XL.hr+1;i<rows.length;i++){
+    var x = trHucre(rows[i][kod]);
+    if(!/^[0-9]{7,14}$/.test(x)) continue;
+    var g = D[x] ? D[x] : x;
+    liste.push(g);
+    var m = mag>=0 ? String(rows[i][mag]||'').replace(/^\s+|\s+$/g,'') : '';
+    var sn = sip>=0 ? trHucre(rows[i][sip]) : '';
+    var a = 1; if(adt>=0){ var an = parseFloat(String(rows[i][adt]).replace(',','.')); if(an>0) a = Math.round(an); }
+    if(m || sn) sat.push({g:g, m:m, s:sn, a:a});
+  }
+  TR_XL = null; document.getElementById('tr-xlpanel').style.display = 'none';
+  trEkleListe(liste, sat);
+}
 function trTemizle(){
   if(!trSay(TR)){ toast('Liste zaten boş','wn'); return; }
   if(!confirm('Transfer listesi ve okutma kayıtları silinecek ('+trSay(TR)+' generic). Emin misin?')) return;
   if(!confirm('SON UYARI: tüm cihazlardan silinecek. Devam?')) return;
-  TR = {}; TR_OKU = {}; TR_SON = ''; trKaydet();
-  TR_BEKLE += 2;
+  TR = {}; TR_OKU = {}; TRS = {}; TR_MAG = ''; TR_SON = ''; trKaydet();
+  TR_BEKLE += 3;
+  fbIstek('DELETE','transferSiparisPelikan',null,function(){ TR_BEKLE--; });
   fbIstek('DELETE','transferPelikan',null,function(){ TR_BEKLE--; });
   fbIstek('DELETE','transferOkutPelikan',null,function(){ TR_BEKLE--; });
   toast('🗑 Transfer listesi temizlendi','ok'); trRender(); try{ trBadge(); }catch(e){}
@@ -2802,10 +2874,13 @@ function trYenile(zorla){
     if(st<200 || st>=300){ setTxt('tr-durum','🔴 '+hataMetni(st)); return; }
     fbGet('transferOkutPelikan', function(st2, v2){
       if(st2<200 || st2>=300){ setTxt('tr-durum','🔴 '+hataMetni(st2)); return; }
-      if(TR_BEKLE>0 || ver0!==TR_VER) return;
-      TR = v1 || {}; TR_OKU = v2 || {}; trKaydet();
-      setTxt('tr-durum','🟢 Senkron: '+trSay(TR)+' generic');
-      trRender(); try{ trBadge(); }catch(e){}
+      fbGet('transferSiparisPelikan', function(st3, v3){
+        if(st3<200 || st3>=300){ setTxt('tr-durum','🔴 '+hataMetni(st3)); return; }
+        if(TR_BEKLE>0 || ver0!==TR_VER) return;
+        TR = v1 || {}; TR_OKU = v2 || {}; TRS = v3 || {}; trKaydet();
+        setTxt('tr-durum','🟢 Senkron: '+trSay(TR)+' generic');
+        trRender(); try{ trBadge(); }catch(e){}
+      });
     });
   });
 }
@@ -2814,17 +2889,35 @@ function trBadge(){
   for(var g in TR){ if(TR.hasOwnProperty(g) && go[g]) ok++; }
   setTxt('ht-transfer', top ? (top-ok)+' kalan / '+top : '');
 }
+function trMagSec(m){ TR_MAG = (TR_MAG===m) ? '' : m; trRender(); }
 function trHesapla(){
-  var go = trGenOku(), liste = [];
+  var go = trGenOku(), liste = [], idx = {};
+  for(var k in TRS){ if(TRS.hasOwnProperty(k)){ var e = TRS[k]; if(!idx[e.g]) idx[e.g] = []; idx[e.g].push(e); } }
   for(var g in TR){ if(!TR.hasOwnProperty(g)) continue;
+    var sat = idx[g] || [];
+    if(TR_MAG){ sat = sat.filter(function(e){ return e.m===TR_MAG; }); if(!sat.length) continue; }
     var gi = G[g], okn = go[g]||0;
-    liste.push({g:g, marka:gi?gi.marka:'STOKTA YOK', ad:gi?gi.ad:'', stok:gi?getToplam(g):0, bilinen:!!gi, oku:okn, bedenler:gi?gi.bedenler:[]});
+    liste.push({g:g, marka:gi?gi.marka:'STOKTA YOK', ad:gi?gi.ad:'', stok:gi?getToplam(g):0, bilinen:!!gi, oku:okn, sat:sat});
   }
   liste.sort(function(a,b){ return (a.marka+a.ad).localeCompare(b.marka+b.ad); });
   return liste;
 }
+function trMagRender(){
+  var el = document.getElementById('tr-mag'); if(!el) return;
+  var go = trGenOku(), mm = {}, h = '';
+  for(var k in TRS){ if(TRS.hasOwnProperty(k) && TRS[k].m){ var e = TRS[k]; if(!mm[e.m]) mm[e.m] = {}; mm[e.m][e.g] = true; } }
+  var names = Object.keys(mm).sort();
+  if(!names.length){ el.innerHTML = ''; return; }
+  names.forEach(function(n){
+    var top = 0, kal = 0; for(var g in mm[n]){ top++; if(!go[g]) kal++; }
+    var a = (TR_MAG===n);
+    h += '<button data-m="'+sayEsc(n).replace(/"/g,'&quot;')+'" onclick="trMagSec(this.getAttribute(\'data-m\'))" style="border:1px solid #7c3aed;border-radius:20px;padding:6px 12px;font-weight:700;font-size:12px;background:'+(a?'#7c3aed':'transparent')+';color:'+(a?'#fff':'inherit')+'">🏬 '+sayEsc(n)+' · '+kal+'/'+top+'</button>';
+  });
+  el.innerHTML = h;
+}
 function trRender(){
   var el = document.getElementById('tr-liste'); if(!el) return;
+  trMagRender();
   var tum = trHesapla(), ok = 0;
   tum.forEach(function(m){ if(m.oku) ok++; });
   setTxt('tr-n-top', tum.length); setTxt('tr-n-oku', ok); setTxt('tr-n-kalan', tum.length-ok);
@@ -2832,31 +2925,36 @@ function trRender(){
   if(!f.length){ el.innerHTML = '<div style="text-align:center;opacity:.6;padding:20px;font-size:13px">'+(tum.length ? 'Bu filtrede ürün yok' : 'Liste boş. Excel yükle veya generic yapıştır.')+'</div>'; return; }
   var h = '', lim = Math.min(f.length, 150);
   for(var i=0;i<lim;i++){
-    var m = f[i];
+    var m = f[i], sl = '';
+    for(var q=0;q<m.sat.length && q<6;q++){ var e = m.sat[q]; sl += '<div style="font-size:12px;font-weight:700;color:#7c3aed">🏬 '+sayEsc(e.m||'-')+(e.s ? ' · Sip: '+sayEsc(e.s) : '')+' · '+(e.a||1)+' adet</div>'; }
     h += '<div style="background:var(--surface);border:1px solid var(--border);border-left:4px solid '+(m.oku?'#16a34a':'#7c3aed')+';border-radius:12px;padding:10px;margin-bottom:8px">'
       + '<div style="font-weight:800;font-size:13px">'+sayEsc(m.marka)+' '+sayEsc(m.ad)+'</div>'
       + '<div style="font-size:12px;opacity:.75">Generic '+sayEsc(m.g)+(m.bilinen ? ' | Stok: '+m.stok : ' | stok dosyasında yok')+(m.oku ? ' | ✅ okutulan: '+m.oku : '')+(m.bilinen && typeof adrEk==='function' ? adrEk(m.g) : '')+'</div>'
+      + sl
       + '<div style="text-align:right;margin-top:4px"><button onclick="trSil(\''+m.g+'\')" style="border:none;background:none;font-size:15px">🗑</button></div></div>';
   }
   if(f.length>lim) h += '<div style="text-align:center;font-size:12px;opacity:.6">+'+(f.length-lim)+' ürün daha (Excel ile tamamını indir)</div>';
   el.innerHTML = h;
 }
 function trSil(g){
-  delete TR[g]; trKaydet(); TR_BEKLE++;
+  delete TR[g];
+  for(var k in TRS){ if(TRS.hasOwnProperty(k) && TRS[k].g===g){ delete TRS[k]; TR_BEKLE++; fbIstek('DELETE','transferSiparisPelikan/'+k,null,function(){ TR_BEKLE--; }); } }
+  trKaydet(); TR_BEKLE++;
   fbIstek('DELETE','transferPelikan/'+g,null,function(){ TR_BEKLE--; });
   trRender(); try{ trBadge(); }catch(e){}
 }
 function trExcel(){
   var tum = trHesapla(); if(!tum.length){ toast('⚠️ Liste boş','wn'); return; }
-  var rows = [['DURUM','MARKA','MODEL','GENERIC','TOPLAM STOK','OKUTULAN ADET','RAF']];
+  var rows = [['DURUM','MAĞAZA','SİPARİŞ NO','SİPARİŞ ADET','MARKA','MODEL','GENERIC','TOPLAM STOK','OKUTULAN ADET','RAF']];
   tum.sort(function(a,b){ return a.oku-b.oku; }).forEach(function(m){
     var raf = ''; try{ raf = (typeof adrListe==='function' && m.bilinen) ? String(adrListe(m.g)||'') : ''; }catch(e){}
-    rows.push([m.oku?'OKUTULDU':'KALAN', m.marka, m.ad, m.g, m.stok, m.oku, raf]);
+    var sat = m.sat.length ? m.sat : [{m:'',s:'',a:''}];
+    sat.forEach(function(e){ rows.push([m.oku?'OKUTULDU':'KALAN', e.m||'', e.s||'', e.a||'', m.marka, m.ad, m.g, m.stok, m.oku, raf]); });
   });
   var wb = XLSX.utils.book_new(), ws = XLSX.utils.aoa_to_sheet(rows);
-  ws['!cols'] = [{wch:10},{wch:16},{wch:30},{wch:14},{wch:12},{wch:14},{wch:14}];
+  ws['!cols'] = [{wch:10},{wch:18},{wch:14},{wch:12},{wch:16},{wch:30},{wch:14},{wch:12},{wch:14},{wch:14}];
   XLSX.utils.book_append_sheet(wb, ws, 'TRANSFER');
-  XLSX.writeFile(wb, 'Transfer_'+new Date().toISOString().slice(0,10)+'.xlsx');
+  XLSX.writeFile(wb, 'Transfer_'+(TR_MAG ? TR_MAG.replace(/[^A-Za-z0-9]/g,'')+'_' : '')+new Date().toISOString().slice(0,10)+'.xlsx');
   toast('📥 Transfer listesi indirildi','ok');
 }
 window.addEventListener('load', function(){
