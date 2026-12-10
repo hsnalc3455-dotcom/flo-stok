@@ -285,7 +285,7 @@ body.home-aktif{background:radial-gradient(90% 40% at 100% 0,rgba(255,96,0,.16),
     <div class="header-right" style="display:flex;align-items:center;gap:10px">
       <button onclick="sesAyarAc()" id="mik-btn" style="background:rgba(255,255,255,.2);border:none;border-radius:50px;color:#fff;font-size:18px;width:36px;height:36px;cursor:pointer;margin-right:6px">🎙</button><button onclick="sesliDegistir()" id="ses-btn" style="background:rgba(255,255,255,.2);border:none;border-radius:50px;color:#fff;font-size:18px;width:36px;height:36px;cursor:pointer;margin-right:6px">🔊</button><button onclick="modDegistir()" id="mod-btn" style="background:rgba(255,255,255,.2);border:none;border-radius:50px;color:#fff;font-size:18px;width:36px;height:36px;cursor:pointer">🌙</button>
       <div>
-        <div class="header-sub">PELIKAN v19.3</div>
+        <div class="header-sub">PELIKAN v19.5</div>
         <div class="kirik-badge" id="kirik-badge">🔴 FIRSAT VAR</div>
       </div>
     </div>
@@ -369,7 +369,7 @@ body.home-aktif{background:radial-gradient(90% 40% at 100% 0,rgba(255,96,0,.16),
 </div>
 <div class="pg" id="pg-firsat">
   <div class="firsat-hero"><div style="font-size:64px;margin-bottom:8px">👟</div><h2>🏷️ FIRSAT URUNLERI</h2><p>3 ve alti kalan urunler</p></div>
-  <div style="padding:14px"><div id="firsat-liste"><div class="firsat-bos"><span>✅</span><p>Firsat urun yok</p></div></div></div>
+  <div style="padding:14px"><div style="display:flex;gap:8px;align-items:center;margin-bottom:12px"><div id="fs-sayac" style="flex:1;font-weight:800;font-size:14px">Basılan fırsat: 0 model · 0 adet</div><button class="eb" style="background:#b91c1c;flex:none" onclick="fsTumSil()">🗑 TÜMÜNÜ SİL</button></div><div id="firsat-liste"><div class="firsat-bos"><span>✅</span><p>Firsat urun yok</p></div></div></div>
 </div>
 <div class="pg" id="pg-degisim">
   <div class="firsat-hero" style="background:linear-gradient(135deg,#3b82f6,#1e40af)"><div style="font-size:64px;margin-bottom:8px">📊</div><h2>STOK DEGISIMI</h2><p>Onceki ve son stok karsilastirmasi</p></div>
@@ -806,7 +806,7 @@ window.addEventListener('load', function(){
   teshis('Kaynak: ' + (YEREL_TS>EMBED_TS?'onbellek':'gomulu') + ' | EAN: ' + Object.keys(D).length);
   render(); renderDegisim(); renderHareketsiz();
   setTimeout(function(){ stokuSimdiCek(false); farkCek(); }, 500);
-  setInterval(function(){ stokuSimdiCek(false); }, 20000);
+  setInterval(function(){ if(!document.hidden) stokuSimdiCek(false); }, 45000);
 });
 document.addEventListener('visibilitychange', function(){ if(!document.hidden) stokuSimdiCek(false); });
 
@@ -1641,7 +1641,8 @@ window.addEventListener('load', function(){
   if(bi) bi.addEventListener('keydown', function(e){ if(e.key==='Enter' || e.keyCode===13){ if(e.preventDefault) e.preventDefault(); tekOkut(); } });
   tekAyakSec('SAG'); tekGorun('k');
   setTimeout(tekYenile, 800);
-  setInterval(function(){ if(!document.hidden) tekYenile(); }, 30000);
+  var TEK_SAY = 0;
+  setInterval(function(){ TEK_SAY++; var p=document.getElementById('pg-tekleme'); var akt = p && (' '+p.className+' ').indexOf(' a ')>-1; if(!document.hidden && (akt || TEK_SAY%6===0)) tekYenile(); }, 30000);
 });
 
 // ===== DEPO ADRES =====
@@ -2025,7 +2026,7 @@ function sesModalCiz(){
 }
 function sesAyarAc(){ var m = document.getElementById('sesModal'); if(!m) return; m.style.display='block'; sesModalCiz(); sesYukle(sesModalCiz); }
 function sesAyarKapat(){ sesKayitDur(); var m = document.getElementById('sesModal'); if(m) m.style.display='none'; }
-window.addEventListener('load', function(){ setTimeout(function(){ sesYukle(); }, 2000); setInterval(function(){ if(!document.hidden && !SES_REC) sesYukle(); }, 90000); });
+window.addEventListener('load', function(){ setTimeout(function(){ sesYukle(); }, 2000); setInterval(function(){ if(!document.hidden && !SES_REC) sesYukle(); }, 600000); });
 
 // ===== EKSTRA: ayri sesler + ortak Firsat listesi =====
 function sesCal(tur){
@@ -3190,6 +3191,7 @@ function render(){
   document.getElementById('kirik-badge').style.display=fi.length>0?'block':'none';
   document.getElementById('tab-firsat').textContent=fi.length>0?'🏷️ FIRSAT ('+fi.length+')':'🏷️ FIRSAT';
   rList('liste',gs,false);rList('firsat-liste',fi,true);
+  try{ var fa=0; fi.forEach(function(g){ fa+=(C[g]||0); }); setTxt('fs-sayac','Basılan fırsat: '+fi.length+' model · '+fa+' adet'); }catch(e){}
 }
 function makeCard(g){
   var info=G[g];if(!info)return null;
@@ -3212,6 +3214,12 @@ function rList(id,gs,isFi){
   var el=document.getElementById(id);
   if(!gs.length){el.innerHTML=isFi?'<div class="firsat-bos"><span>✅</span><p>Firsat urun yok</p></div>':'<div class="empty"><span>📦</span><p>Henuz urun eklenmedi</p></div>';return;}
   el.innerHTML='';gs.forEach(function(g){var d=makeCard(g);if(d)el.appendChild(d);});
+}
+function fsTumSil(){
+  var n = Object.keys(C).length;
+  if(!n){ toast('Silinecek kayıt yok','wn'); return; }
+  if(!confirm(n+' okutulan ürün silinecek (tüm cihazlardan). Emin misin?')) return;
+  C={}; kaydet(); render(); fsSifirla(); toast('🗑 Okutulanlar silindi, yeniden okutabilirsin','ok');
 }
 function resetAll(){if(!confirm('Tum veriler silinsin mi?'))return;C={};kaydet();render();fsSifirla();}
 function goTab(id,el){
