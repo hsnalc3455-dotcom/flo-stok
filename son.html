@@ -285,7 +285,7 @@ body.home-aktif{background:radial-gradient(90% 40% at 100% 0,rgba(255,96,0,.16),
     <div class="header-right" style="display:flex;align-items:center;gap:10px">
       <button onclick="sesAyarAc()" id="mik-btn" style="background:rgba(255,255,255,.2);border:none;border-radius:50px;color:#fff;font-size:18px;width:36px;height:36px;cursor:pointer;margin-right:6px">🎙</button><button onclick="sesliDegistir()" id="ses-btn" style="background:rgba(255,255,255,.2);border:none;border-radius:50px;color:#fff;font-size:18px;width:36px;height:36px;cursor:pointer;margin-right:6px">🔊</button><button onclick="modDegistir()" id="mod-btn" style="background:rgba(255,255,255,.2);border:none;border-radius:50px;color:#fff;font-size:18px;width:36px;height:36px;cursor:pointer">🌙</button>
       <div>
-        <div class="header-sub">PELIKAN v19.5</div>
+        <div class="header-sub">PELIKAN v20.0</div>
         <div class="kirik-badge" id="kirik-badge">🔴 FIRSAT VAR</div>
       </div>
     </div>
@@ -303,6 +303,7 @@ body.home-aktif{background:radial-gradient(90% 40% at 100% 0,rgba(255,96,0,.16),
   <div class="tab" id="tab-adres" onclick="goTab('adres',this)" style="color:#0891b2">📍 DEPO ADRES</div>
   <div class="tab" id="tab-hizli" onclick="goTab('hizli',this)" style="color:#e11d48">⚡ HIZLI EKSIK</div>
   <div class="tab" id="tab-transfer" onclick="goTab('transfer',this)" style="color:#7c3aed">🚚 TRANSFER</div>
+  <div class="tab" id="tab-depo" onclick="goTab('depo',this)" style="color:#0f766e">📦 DEPO</div>
   <div class="tab" id="tab-trend" onclick="goTab('trend',this)" style="color:#8b5cf6">📈 TREND</div>
 </div>
 <div class="pg a" id="pg-home">
@@ -321,6 +322,7 @@ body.home-aktif{background:radial-gradient(90% 40% at 100% 0,rgba(255,96,0,.16),
         <div class="home-tile" onclick="homeGit('firsat')"><div class="ic" style="background:linear-gradient(135deg,#ff5d6c,#e11d48)">🏷️</div><div class="t">Fırsat</div><div class="b" id="ht-firsat"></div></div>
         <div class="home-tile" onclick="homeGit('hizli')"><div class="ic" style="background:linear-gradient(135deg,#fb7185,#e11d48)">⚡</div><div class="t">Hızlı Eksik</div><div class="b" id="ht-hizli"></div></div>
         <div class="home-tile" onclick="homeGit('transfer')"><div class="ic" style="background:linear-gradient(135deg,#a78bfa,#7c3aed)">🚚</div><div class="t">Transfer</div><div class="b" id="ht-transfer"></div></div>
+        <div class="home-tile" onclick="homeGit('depo')"><div class="ic" style="background:linear-gradient(135deg,#2dd4bf,#0f766e)">📦</div><div class="t">Depo</div><div class="b" id="ht-depo"></div></div>
         <div class="home-tile" onclick="homeGit('sayim')"><div class="ic" style="background:linear-gradient(135deg,#34d399,#059669)">📋</div><div class="t">Eksik Basma</div><div class="b" id="ht-sayim"></div></div>
         <div class="home-tile" onclick="homeGit('tekleme')"><div class="ic" style="background:linear-gradient(135deg,#fbbf24,#d97706)">👟</div><div class="t">Tekleme</div><div class="b" id="ht-tekleme"></div></div>
         <div class="home-tile" onclick="homeGit('adres')"><div class="ic" style="background:linear-gradient(135deg,#22d3ee,#0891b2)">📍</div><div class="t">Depo Adres</div><div class="b" id="ht-adres"></div></div>
@@ -546,6 +548,39 @@ body.home-aktif{background:radial-gradient(90% 40% at 100% 0,rgba(255,96,0,.16),
     <div id="adr-sayi" style="font-size:12px;color:var(--muted);margin-bottom:4px"></div>
     <div id="adr-durum" style="font-size:11px;color:var(--muted);margin-bottom:10px">Hazir</div>
     <div id="adr-liste"></div>
+  </div>
+</div>
+<div class="pg" id="pg-depo">
+  <div style="padding:14px">
+    <div style="display:flex;gap:8px;margin-bottom:10px">
+      <button id="dp-vo" class="say-mod a" onclick="dpGorun('o')">📥 OKUT</button>
+      <button id="dp-vl" class="say-mod" onclick="dpGorun('l')">📋 LİSTE</button>
+    </div>
+    <div id="dp-okut">
+      <div class="ir" style="margin-bottom:10px"><input type="text" class="bi" id="dp-bi" placeholder="Barkod okut veya yaz..." inputmode="numeric" autocomplete="off"><button class="eb" onclick="dpOkut()">EKLE</button></div>
+      <button class="kamera-btn" onclick="dpKameraAc()">📷 KAMERA ILE OKUT</button>
+      <div id="dp-son"></div>
+      <div style="display:flex;gap:8px;margin-bottom:10px">
+        <div class="stat" style="flex:1"><div class="sn" id="dp-n-adet">0</div><div class="sl">Okutulan adet</div></div>
+        <div class="stat g" style="flex:1"><div class="sn" id="dp-n-model">0</div><div class="sl">Model</div></div>
+      </div>
+      <div style="display:flex;gap:6px;margin-bottom:10px">
+        <button class="eb" style="flex:1" onclick="dpGeri()">↩ SON OKUTMAYI GERİ AL</button>
+      </div>
+      <button class="kamera-btn" style="background:linear-gradient(135deg,#2dd4bf,#0f766e)" onclick="dpGorun('l')">✅ HEPSİNİ OKUTTUM → LİSTE</button>
+    </div>
+    <div id="dp-liste-kutu" style="display:none">
+      <div id="dp-marka" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px"></div>
+      <input type="text" class="bi" id="dp-ara" placeholder="Model veya generic ara..." autocomplete="off" oninput="dpRender()" style="margin-bottom:10px">
+      <div style="display:flex;gap:6px;margin-bottom:10px">
+        <button class="eb" style="flex:1" onclick="dpYenile(true)">🔄 YENİLE</button>
+        <button class="eb" style="flex:1" onclick="dpExcel()">📥 EXCEL</button>
+      </div>
+      <div id="dp-ozet" style="font-weight:800;font-size:13px;margin-bottom:8px"></div>
+      <div id="dp-liste"></div>
+    </div>
+    <div id="dp-durum" style="font-size:11px;opacity:.7;margin:8px 0"></div>
+    <button class="rb" onclick="dpSifirla()">🆕 Depo sayımını sıfırla</button>
   </div>
 </div>
 <div class="pg" id="pg-transfer">
@@ -2116,7 +2151,7 @@ function sesliDegistir(){
 window.addEventListener('load', function(){ var b = document.getElementById('ses-btn'); if(b) b.textContent = SES_ACIK ? '🔊' : '🔇'; });
 
 // ===== ANA SAYFA (yeni gorunum) =====
-var HOME_BASLIK = {transfer:'Transfer', toplu:'Toplu EAN', hizli:'Hızlı Eksik Basma', home:'Ana Sayfa', tum:'Ürünler', firsat:'Fırsat', degisim:'Stok Takip', hareketsiz:'Hareketsiz', trend:'Trend', sayim:'Eksik Basma', tekleme:'Tekleme', adres:'Depo Adres'};
+var HOME_BASLIK = {depo:'Depo', transfer:'Transfer', toplu:'Toplu EAN', hizli:'Hızlı Eksik Basma', home:'Ana Sayfa', tum:'Ürünler', firsat:'Fırsat', degisim:'Stok Takip', hareketsiz:'Hareketsiz', trend:'Trend', sayim:'Eksik Basma', tekleme:'Tekleme', adres:'Depo Adres'};
 var HOME_TMR = null, HOME_ARA_TMR = null;
 var KLASIK = false;
 try{ KLASIK = localStorage.getItem('KLASIK')==='1'; }catch(e){}
@@ -2965,6 +3000,150 @@ window.addEventListener('load', function(){
   setInterval(function(){ var pg = document.getElementById('pg-transfer'); if(!document.hidden && pg && pg.className.indexOf('a')>-1 && (' '+pg.className+' ').indexOf(' a ')>-1) trYenile(); }, 60000);
 });
 
+
+// ===== DEPO =====
+var DP = {};            // cihaz -> {ean: adet}
+var DP_GORUN = 'o';
+var DP_MARKA = '';
+var DP_BEKLE = 0;
+var DP_SON = [];        // son okutulan ean'lar (geri al icin)
+try{ var dpc = localStorage.getItem('DP_CACHE'); if(dpc) DP = JSON.parse(dpc); }catch(e){ DP = {}; }
+if(!DP[CIHAZ]) DP[CIHAZ] = {};
+function dpKaydet(){ try{ localStorage.setItem('DP_CACHE', JSON.stringify(DP)); }catch(e){} }
+function dpToplam(){
+  var t = {};
+  for(var c in DP){ if(!DP.hasOwnProperty(c) || !DP[c]) continue; for(var e in DP[c]){ if(DP[c].hasOwnProperty(e) && DP[c][e]>0) t[e] = (t[e]||0) + DP[c][e]; } }
+  return t;
+}
+function dpGorun(g){
+  DP_GORUN = g;
+  var o=document.getElementById('dp-okut'), l=document.getElementById('dp-liste-kutu');
+  if(o) o.style.display = g==='o' ? 'block' : 'none';
+  if(l) l.style.display = g==='l' ? 'block' : 'none';
+  var a=document.getElementById('dp-vo'), b=document.getElementById('dp-vl');
+  if(a) a.className='say-mod'+(g==='o'?' a':''); if(b) b.className='say-mod'+(g==='l'?' a':'');
+  dpRender();
+  if(g==='o'){ var bi=document.getElementById('dp-bi'); if(bi) bi.focus(); }
+}
+function dpYaz(ean){
+  var n = DP[CIHAZ][ean] || 0;
+  DP_BEKLE++;
+  if(n>0) fbPut('depoPelikan/'+CIHAZ+'/'+ean, n, function(st){ DP_BEKLE--; if(st<200||st>=300) setTxt('dp-durum','🔴 '+hataMetni(st)); });
+  else fbIstek('DELETE','depoPelikan/'+CIHAZ+'/'+ean, null, function(){ DP_BEKLE--; });
+}
+function dpOkut(kod){
+  var v = (kod!==undefined) ? String(kod) : document.getElementById('dp-bi').value.replace(/\s/g,'');
+  if(kod===undefined){ var bi=document.getElementById('dp-bi'); bi.value=''; bi.focus(); }
+  if(!v) return;
+  DP[CIHAZ][v] = (DP[CIHAZ][v]||0) + 1; DP_SON.push(v); if(DP_SON.length>200) DP_SON.shift();
+  dpKaydet(); dpYaz(v);
+  var b = hzBilgi(v), top = dpToplam()[v] || 0, g = b.g;
+  var gTop = 0, sz = '';
+  if(g){ var t = dpToplam(), info = G[g]; for(var i=0;i<info.bedenler.length;i++){ var a = t[info.bedenler[i].ean]||0; if(a){ gTop += a; } } }
+  var msg = b.bilinen ? ('✅ '+b.marka+' '+b.ad+' | Beden '+b.beden+' → '+top+' adet | Model toplam: '+gTop) : ('⚠️ Tanımsız barkod '+v+' → '+top+' adet');
+  var el = document.getElementById('dp-son');
+  if(el) el.innerHTML = '<div style="margin:8px 0;padding:12px;border-radius:12px;font-weight:800;font-size:14px;color:#fff;background:'+(b.bilinen?'#0f766e':'#b45309')+'">'+sayEsc(msg)+'</div>';
+  try{ sesCal(b.bilinen ? 'ok' : 'hata'); }catch(e){}
+  try{ if(trVar(v)){ trUyar(v); } }catch(e){}
+  dpSayac();
+}
+function dpGeri(){
+  var e = DP_SON.pop();
+  if(!e){ toast('⚠️ Bu cihazda geri alınacak okutma yok','wn'); return; }
+  if(DP[CIHAZ][e]>0){ DP[CIHAZ][e]--; if(DP[CIHAZ][e]<=0) delete DP[CIHAZ][e]; }
+  dpKaydet(); dpYaz(e); toast('↩ Son okutma geri alındı','ok'); dpSayac(); dpRender();
+}
+function dpSayac(){
+  var t = dpToplam(), adet = 0, m = {}, e;
+  for(e in t){ if(t.hasOwnProperty(e)){ adet += t[e]; m[D[e] || e] = true; } }
+  setTxt('dp-n-adet', adet); setTxt('dp-n-model', trSay(m));
+  setTxt('ht-depo', adet ? adet+' adet' : '');
+}
+function dpGruplar(){
+  var t = dpToplam(), gm = {}, e;
+  for(e in t){ if(!t.hasOwnProperty(e)) continue;
+    var b = hzBilgi(e), k = b.g || ('EAN'+e);
+    if(!gm[k]) gm[k] = {g:b.g, marka:b.marka, ad:b.ad, adet:0, bed:{}, bilinen:b.bilinen, ean:e};
+    gm[k].adet += t[e]; gm[k].bed[b.beden] = (gm[k].bed[b.beden]||0) + t[e];
+  }
+  var L = []; for(var k2 in gm){ if(gm.hasOwnProperty(k2)) L.push(gm[k2]); }
+  return L;
+}
+function dpBedenSira(a,b){ var x=parseFloat(String(a).replace(',','.')), y=parseFloat(String(b).replace(',','.')); if(!isNaN(x)&&!isNaN(y)) return x-y; return String(a)<String(b)?-1:1; }
+function dpRender(){
+  var el = document.getElementById('dp-liste'); if(!el) return;
+  dpSayac();
+  var L = dpGruplar(), mk = {}, i;
+  for(i=0;i<L.length;i++){ mk[L[i].marka] = (mk[L[i].marka]||0) + L[i].adet; }
+  var mh = '<button class="say-f'+(DP_MARKA===''?' a':'')+'" data-m="" onclick="dpMarkaSec(this.getAttribute(\'data-m\'))">Hepsi</button>';
+  var names = Object.keys(mk).sort(); 
+  for(i=0;i<names.length;i++){ mh += '<button class="say-f'+(DP_MARKA===names[i]?' a':'')+'" data-m="'+sayEsc(names[i]).replace(/"/g,'&quot;')+'" onclick="dpMarkaSec(this.getAttribute(\'data-m\'))">'+sayEsc(names[i])+' · '+mk[names[i]]+'</button>'; }
+  var me = document.getElementById('dp-marka'); if(me) me.innerHTML = mh;
+  var q = (document.getElementById('dp-ara') ? document.getElementById('dp-ara').value : '').toLowerCase().replace(/^\s+|\s+$/g,'');
+  var f = L.filter(function(x){ return (!DP_MARKA || x.marka===DP_MARKA) && (!q || (x.ad+' '+x.g+' '+x.marka).toLowerCase().indexOf(q)>-1); });
+  f.sort(function(a,b){ if(a.marka!==b.marka) return a.marka<b.marka?-1:1; if(b.adet!==a.adet) return b.adet-a.adet; return a.ad<b.ad?-1:1; });
+  var topAdet = 0; f.forEach(function(x){ topAdet += x.adet; });
+  setTxt('dp-ozet', f.length+' model · '+topAdet+' adet'+(DP_MARKA ? ' · '+DP_MARKA : ''));
+  if(!f.length){ el.innerHTML = '<div style="text-align:center;opacity:.6;padding:20px;font-size:13px">Henüz okutma yok</div>'; return; }
+  var h = '', lim = Math.min(f.length, 200), son = '';
+  for(i=0;i<lim;i++){
+    var x = f[i];
+    if(x.marka!==son){ son = x.marka; h += '<div style="font-weight:800;font-size:14px;margin:14px 0 6px;color:#0f766e">'+sayEsc(x.marka)+'</div>'; }
+    var bk = Object.keys(x.bed).sort(dpBedenSira), bs = '';
+    for(var j=0;j<bk.length;j++){ bs += '<span style="display:inline-block;margin:2px 4px 2px 0;padding:2px 8px;border-radius:8px;background:var(--surface2,#e2e8f0);font-size:12px;font-weight:700">'+sayEsc(bk[j])+' × '+x.bed[bk[j]]+'</span>'; }
+    var stk = (x.bilinen && typeof getToplam==='function') ? ' | Sistem stoğu: '+getToplam(x.g) : '';
+    h += '<div style="background:var(--surface);border:1px solid var(--border);border-left:4px solid #0f766e;border-radius:12px;padding:10px;margin-bottom:8px">'
+      + '<div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><div style="font-weight:800;font-size:13px;min-width:0;overflow-wrap:anywhere">'+sayEsc(x.ad)+'</div><div style="font-weight:800;font-size:20px;color:#0f766e;white-space:nowrap">'+x.adet+' adet</div></div>'
+      + '<div style="font-size:11px;opacity:.7;margin:2px 0 4px">'+(x.g ? 'Generic '+sayEsc(x.g) : 'Tanımsız barkod')+stk+'</div>'
+      + '<div>'+bs+'</div></div>';
+  }
+  if(f.length>lim) h += '<div style="text-align:center;font-size:12px;opacity:.6">+'+(f.length-lim)+' model daha (Excel ile tamamını indir)</div>';
+  el.innerHTML = h;
+}
+function dpMarkaSec(m){ DP_MARKA = m; dpRender(); }
+function dpYenile(zorla){
+  if(DP_BEKLE>0 && !zorla) return;
+  fbGet('depoPelikan', function(st, v){
+    if(st<200 || st>=300){ setTxt('dp-durum','🔴 '+hataMetni(st)); return; }
+    if(DP_BEKLE>0) return;
+    var y = v || {}; var yerel = DP[CIHAZ] || {};
+    y[CIHAZ] = yerel.hasOwnProperty ? yerel : {};
+    DP = y; if(!DP[CIHAZ]) DP[CIHAZ] = {}; dpKaydet();
+    var cs = 0; for(var c in DP){ if(DP.hasOwnProperty(c)) cs++; }
+    setTxt('dp-durum','🟢 Senkron: '+cs+' cihaz');
+    dpRender();
+  });
+}
+function dpSifirla(){
+  if(!confirm('Depo sayımı bütün cihazlardan silinecek. Emin misin?')) return;
+  if(!confirm('SON UYARI: okutulan depo sayımı sıfırlanıyor. Devam?')) return;
+  DP = {}; DP[CIHAZ] = {}; DP_SON = []; dpKaydet(); DP_BEKLE++;
+  fbIstek('DELETE','depoPelikan',null,function(){ DP_BEKLE--; });
+  toast('🆕 Depo sayımı sıfırlandı','ok'); dpRender();
+}
+function dpKameraAc(){ kameraAc('depo'); }
+function dpExcel(){
+  var L = dpGruplar(); if(!L.length){ toast('⚠️ Liste boş','wn'); return; }
+  L.sort(function(a,b){ if(a.marka!==b.marka) return a.marka<b.marka?-1:1; return b.adet-a.adet; });
+  var rows = [['MARKA','MODEL','GENERIC','TOPLAM ADET','BEDEN DAĞILIMI','SİSTEM STOĞU']];
+  L.forEach(function(x){
+    if(DP_MARKA && x.marka!==DP_MARKA) return;
+    var bk = Object.keys(x.bed).sort(dpBedenSira), bs = bk.map(function(k){ return k+'×'+x.bed[k]; }).join('  ');
+    rows.push([x.marka, x.ad, x.g, x.adet, bs, x.bilinen && typeof getToplam==='function' ? getToplam(x.g) : '']);
+  });
+  var wb = XLSX.utils.book_new(), ws = XLSX.utils.aoa_to_sheet(rows);
+  ws['!cols'] = [{wch:16},{wch:30},{wch:14},{wch:12},{wch:36},{wch:12}];
+  XLSX.utils.book_append_sheet(wb, ws, 'DEPO');
+  XLSX.writeFile(wb, 'Depo_'+(DP_MARKA ? DP_MARKA.replace(/[^A-Za-z0-9]/g,'')+'_' : '')+new Date().toISOString().slice(0,10)+'.xlsx');
+  toast('📥 Depo listesi indirildi','ok');
+}
+window.addEventListener('load', function(){
+  var bi = document.getElementById('dp-bi');
+  if(bi) bi.addEventListener('keydown', function(e){ if(e.key==='Enter' || e.keyCode===13){ if(e.preventDefault) e.preventDefault(); dpOkut(); } });
+  try{ dpSayac(); }catch(e){}
+  setInterval(function(){ var pg = document.getElementById('pg-depo'); if(!document.hidden && pg && (' '+pg.className+' ').indexOf(' a ')>-1 && DP_GORUN==='l') dpYenile(); }, 60000);
+});
+
 var stream=null;var detector=null;var animFrame=null;var taramaAktif=false;
 var codeReader=null;var audioCtx=null;
 
@@ -3234,6 +3413,7 @@ function goTab(id,el){
   if(id==='hareketsiz'){renderHareketsiz();farkCek();}
   if(id==='trend')renderTrend();
   if(id==='hizli'){hzRender();hzYenile();document.getElementById('hz-bi').focus();}
+  if(id==='depo'){dpGorun(DP_GORUN);dpYenile();}
   if(id==='transfer'){trRender();trYenile();var tbi=document.getElementById('tr-bi');if(tbi)tbi.focus();}
   if(id==='adres'){adrRender();adrYenile();document.getElementById('adr-bi').focus();}
   if(id==='tekleme'){tekRender();tekYenile();document.getElementById('tek-bi').focus();}
@@ -3247,6 +3427,7 @@ function kameraSonucIsle(kod){
   if(KAMERA_KAYNAK==='adres'){adrOkut(kod);return;}
   if(KAMERA_KAYNAK==='hizli'){hzOkut(kod);return;}
   if(KAMERA_KAYNAK==='transfer'){trOkut(kod);return;}
+  if(KAMERA_KAYNAK==='depo'){dpOkut(kod);return;}
   if(KAMERA_KAYNAK==='toplu'){tpOkut(kod);return;}
   ekle(kod);
 }
