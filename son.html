@@ -285,7 +285,7 @@ body.home-aktif{background:radial-gradient(90% 40% at 100% 0,rgba(255,96,0,.16),
     <div class="header-right" style="display:flex;align-items:center;gap:10px">
       <button onclick="sesAyarAc()" id="mik-btn" style="background:rgba(255,255,255,.2);border:none;border-radius:50px;color:#fff;font-size:18px;width:36px;height:36px;cursor:pointer;margin-right:6px">🎙</button><button onclick="sesliDegistir()" id="ses-btn" style="background:rgba(255,255,255,.2);border:none;border-radius:50px;color:#fff;font-size:18px;width:36px;height:36px;cursor:pointer;margin-right:6px">🔊</button><button onclick="modDegistir()" id="mod-btn" style="background:rgba(255,255,255,.2);border:none;border-radius:50px;color:#fff;font-size:18px;width:36px;height:36px;cursor:pointer">🌙</button>
       <div>
-        <div class="header-sub">PELIKAN v20.1</div>
+        <div class="header-sub">PELIKAN v20.2</div>
         <div class="kirik-badge" id="kirik-badge">🔴 FIRSAT VAR</div>
       </div>
     </div>
@@ -3100,11 +3100,14 @@ function dpRender(){
   for(i=0;i<lim;i++){
     var x = f[i];
     if(x.marka!==son){ son = x.marka; h += '<div style="font-weight:800;font-size:14px;margin:14px 0 6px;color:#0f766e">'+sayEsc(x.marka)+'</div>'; }
-    var bk = Object.keys(x.bed).sort(dpBedenSira), bs = '';
-    for(var j=0;j<bk.length;j++){ bs += '<span style="display:inline-block;margin:2px 4px 2px 0;padding:2px 8px;border-radius:8px;background:var(--surface2,#e2e8f0);font-size:12px;font-weight:700">'+sayEsc(bk[j])+' × '+x.bed[bk[j]]+'</span>'; }
-    var stk = (x.bilinen && typeof getToplam==='function') ? ' | Sistem stoğu: '+getToplam(x.g) : '';
+    var bk = Object.keys(x.bed).sort(dpBedenSira), bs = '', sm = {};
+    if(x.bilinen && G[x.g]){ for(var q=0;q<G[x.g].bedenler.length;q++){ sm[G[x.g].bedenler[q].beden] = G[x.g].bedenler[q].stok>0 ? G[x.g].bedenler[q].stok : 0; } }
+    for(var j=0;j<bk.length;j++){ var bst = x.bilinen ? ' <span style="opacity:.65;font-weight:600">/ stok '+(sm[bk[j]]||0)+'</span>' : ''; bs += '<span style="display:inline-block;margin:2px 4px 2px 0;padding:2px 8px;border-radius:8px;background:var(--surface2,#e2e8f0);font-size:12px;font-weight:700">'+sayEsc(bk[j])+' × '+x.bed[bk[j]]+bst+'</span>'; }
+    var gst = (x.bilinen && typeof getToplam==='function') ? getToplam(x.g) : null;
+    var stk = gst!==null ? ' | Reyonda/diğer: '+Math.max(0,gst-x.adet) : '';
     h += '<div style="background:var(--surface);border:1px solid var(--border);border-left:4px solid #0f766e;border-radius:12px;padding:10px;margin-bottom:8px">'
       + '<div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><div style="font-weight:800;font-size:13px;min-width:0;overflow-wrap:anywhere">'+sayEsc(x.ad)+(x.renk?' <span style="color:#0f766e">· '+sayEsc(x.renk)+'</span>':'')+'</div><div style="font-weight:800;font-size:20px;color:#0f766e;white-space:nowrap">'+x.adet+' adet</div></div>'
+      + (gst!==null ? '<div style="font-size:13px;font-weight:800;margin:2px 0;color:'+(x.adet>gst?'#b91c1c':'inherit')+'">Okutulan '+x.adet+' · Stok '+gst+(x.adet>gst?' ⚠️ stoktan fazla':'')+'</div>' : '')
       + '<div style="font-size:11px;opacity:.7;margin:2px 0 4px">'+(x.g ? 'Generic '+sayEsc(x.g) : 'Tanımsız barkod')+stk+'</div>'
       + '<div>'+bs+'</div></div>';
   }
@@ -3136,11 +3139,11 @@ function dpKameraAc(){ kameraAc('depo'); }
 function dpExcel(){
   var L = dpGruplar(); if(!L.length){ toast('⚠️ Liste boş','wn'); return; }
   L.sort(function(a,b){ if(a.marka!==b.marka) return a.marka<b.marka?-1:1; return b.adet-a.adet; });
-  var rows = [['MARKA','MODEL','RENK','GENERIC','TOPLAM ADET','BEDEN DAĞILIMI','SİSTEM STOĞU']];
+  var rows = [['MARKA','MODEL','RENK','GENERIC','TOPLAM ADET','BEDEN DAĞILIMI','SİSTEM STOĞU','KALAN (STOK-OKUTULAN)']];
   L.forEach(function(x){
     if(DP_MARKA && x.marka!==DP_MARKA) return;
     var bk = Object.keys(x.bed).sort(dpBedenSira), bs = bk.map(function(k){ return k+'×'+x.bed[k]; }).join('  ');
-    rows.push([x.marka, x.ad, x.renk, x.g, x.adet, bs, x.bilinen && typeof getToplam==='function' ? getToplam(x.g) : '']);
+    rows.push([x.marka, x.ad, x.renk, x.g, x.adet, bs, x.bilinen && typeof getToplam==='function' ? getToplam(x.g) : '', x.bilinen && typeof getToplam==='function' ? getToplam(x.g)-x.adet : '']);
   });
   var wb = XLSX.utils.book_new(), ws = XLSX.utils.aoa_to_sheet(rows);
   ws['!cols'] = [{wch:16},{wch:30},{wch:22},{wch:14},{wch:12},{wch:36},{wch:12}];
